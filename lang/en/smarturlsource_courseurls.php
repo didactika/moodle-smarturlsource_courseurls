@@ -22,5 +22,5 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Smart URL course links';
+$string['pluginname'] = 'Course links';
 $string['privacy:metadata'] = 'The catalogue does not store personal data.';
