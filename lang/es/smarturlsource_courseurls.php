@@ -22,5 +22,5 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Enlaces del curso para Enlace avanzado';
+$string['pluginname'] = 'Enlaces del curso';
 $string['privacy:metadata'] = 'El catálogo no almacena datos personales.';

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'smarturlsource_courseurls';
-$plugin->version = 2026112700;
+$plugin->version = 2026112701;
 $plugin->requires = 2026100500;
 $plugin->supported = [503, 503];
 $plugin->release = '1.0.0-m503';
