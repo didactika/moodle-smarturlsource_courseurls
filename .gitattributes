@@ -4,3 +4,8 @@
 /.github        export-ignore
 /.gitignore     export-ignore
 /.gitattributes export-ignore
+# The release zip carries English only; the other languages stay in the repository.
+/lang/es       export-ignore
+/lang/pt       export-ignore
+/lang/it       export-ignore
+/lang/fr       export-ignore
