@@ -223,22 +223,20 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
 
+      # This plugin is a subplugin of Smart URL and cannot be installed alone: Smart URL is checked out from the line
+      # that matches the Moodle version under test, and this plugin is placed inside it as its release zip would be.
       - name: Prepare Smart URL with the extension installed
         env:
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
         run: |
           set -euo pipefail
+          # Smart URL has two lines: MOODLE_405_STABLE for Moodle 4.5 to 5.2, and main for Moodle 5.3 on.
           parent_ref=main
-          initial_ref=feat/smarturl-resource-experience
-          if [ "$MOODLE_BRANCH" = MOODLE_405_STABLE ]; then
+          moodle_version=${MOODLE_BRANCH//[!0-9]/}
+          if [ "$moodle_version" -lt 503 ]; then
             parent_ref=MOODLE_405_STABLE
-            initial_ref=feat/smarturl-resource-experience-405
           fi
           git clone --depth=1 --branch "$parent_ref" https://github.com/didactika/moodle-mod_smarturl.git smarturl
-          if [ ! -f smarturl/version.php ]; then
-            git -C smarturl fetch --depth=1 origin "$initial_ref"
-            git -C smarturl checkout --detach FETCH_HEAD
-          fi
           mkdir -p smarturl/catalogue/source/courseurls
           git -C plugin archive HEAD | tar -x -C smarturl/catalogue/source/courseurls
 
@@ -279,6 +277,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
 
+      # Git writes the reverse indexes of its packs (*.rev) read-only, and moodle-plugin-ci grunt copies the plugin, .git
+      # included, and back again; the copy fails on those files unless they can be written.
+      - name: Make the git objects of the plugin writable
+        if: ${{ !cancelled() }}
+        run: find "$GITHUB_WORKSPACE/moodle" -mindepth 2 -maxdepth 5 -type d -name .git -exec chmod -R u+w {} +
+
       - name: Grunt
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
@@ -288,13 +292,18 @@ jobs:
         run: |
           source "$NVM_DIR/nvm.sh"
           nvm use "$(cat moodle/.nvmrc)"
-          component=$(php -r 'define("MOODLE_INTERNAL", true); $plugin = new stdClass(); require $argv[1]; echo $plugin->component;' plugin/version.php)
+          path=$(php -r '
+            define("CLI_SCRIPT", true);
+            require "moodle/config.php";
+            $plugin = new stdClass();
+            require "plugin/version.php";
+            echo core_component::get_component_directory($plugin->component);
+          ')
           cd moodle
-          path=$(php -r 'define("CLI_SCRIPT", true); require "config.php"; echo core_component::get_component_directory($argv[1]);' "$component")
           test -f "$path/tsconfig.json"
           npx --no-install grunt jsconfig
           npx --no-install tsc --project "$path/tsconfig.json"
-          npx --no-install grunt esm --root="$path"
+          npx --no-install grunt esm --root="$(realpath --relative-to=. "$path")"
 
       # Only for a plugin that writes its styles as SCSS and compiles them with its own tools/build-styles.mjs, which takes
       # the root of a Moodle checkout and, with --check, fails when styles.css is not what the SCSS produces.
