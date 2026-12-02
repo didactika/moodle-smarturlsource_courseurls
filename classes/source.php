@@ -27,7 +27,7 @@ use mod_smarturl\local\catalogue\source as source_contract;
  */
 final class source implements source_contract {
     /**
-     * Returns the visible URL activities in the current course.
+     * Returns the visible URL activities in the current course, with the description of each as plain text.
      *
      * @param \context_course $context Course context.
      * @return array
@@ -42,7 +42,22 @@ final class source implements source_contract {
             return [];
         }
         $ids = array_map(static fn($cm) => (int)$cm->instance, $cms);
-        $urls = $DB->get_records_list('url', 'id', $ids, 'name ASC', 'id, name, externalurl');
-        return array_values(array_map(static fn($url) => ['title' => $url->name, 'url' => $url->externalurl], $urls));
+        $urls = $DB->get_records_list('url', 'id', $ids, 'name ASC', 'id, name, externalurl, intro, introformat');
+        return array_values(array_map(static fn($url) => [
+            'title' => $url->name,
+            'url' => $url->externalurl,
+            'description' => self::plain(format_module_intro('url', $url, $cms[$url->id]->id, false)),
+        ], $urls));
+    }
+
+    /**
+     * A description formatted by Moodle, as one line of plain text.
+     *
+     * @param string $html The description.
+     * @return string
+     */
+    private static function plain(string $html): string {
+        $text = html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim((string)preg_replace('/\s+/u', ' ', $text));
     }
 }
