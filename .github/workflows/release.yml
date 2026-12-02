@@ -12,8 +12,9 @@ name: Release on version bump
 # delivery, followed by -m and the lowest Moodle version the line supports (1.8.3-m405, 1.8.3-m503). A release that does not
 # follow that is refused before anything is created.
 #
-# It only acts when a tag for that release does not already exist, so re-running or unrelated edits to version.php are
-# safe (idempotent). It can also be started by hand from the Actions tab, for instance to mark the latest release again.
+# It only acts when a tag for that release does not already exist AND CHANGELOG.md has a "## [<release>]" section for it, so
+# re-running, unrelated edits to version.php, and filling version.php in a repository just created from the template are
+# all safe (idempotent): a release is cut by writing its CHANGELOG section, never by version.php alone. It can also be started by hand from the Actions tab, for instance to mark the latest release again.
 #
 # This plugin has no other release surface: there is no package registry to publish to and no environment to deploy to, just
 # the zip attached to a GitHub Release (see README.md).
@@ -25,6 +26,7 @@ on:
       - 'MOODLE_*_STABLE'
     paths:
       - version.php
+      - CHANGELOG.md
   workflow_dispatch:
 
 permissions:
@@ -117,19 +119,36 @@ jobs:
           echo "shortname=$shortname" >> "$GITHUB_OUTPUT"
           echo "Derived component='$component' shortname='$shortname'"
 
-      - name: Check whether the tag already exists
+      - name: Decide whether to publish
         if: steps.placeholder.outputs.value != 'true'
         id: check
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
+          release='${{ steps.ver.outputs.release }}'
+          # Published already: nothing to do. --exit-code answers 2 only when the tag is not there; any other failure (the
+          # network, the credentials) stops the run instead of reading as "not published" and publishing it again.
+          if git ls-remote --exit-code --tags origin "refs/tags/${{ steps.ver.outputs.tag }}" >/dev/null; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "Tag ${{ steps.ver.outputs.tag }} already exists — nothing to publish."
+            exit 0
           else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "::error::Could not list the tags of origin (git ls-remote exited with $status)."
+              exit 1
+            fi
           fi
+          # A release is published only once CHANGELOG.md has its own "## [X.Y.Z-mLLL]" section: that heading is the
+          # deliberate act of cutting it. The template ships with "## [Unreleased]" alone, so filling version.php in a new
+          # repository (component, version, release 0.1.0-mLLL) does not publish a 0.1.0 nobody asked for.
+          if ! awk -v h="## [$release]" 'index($0, h) == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CHANGELOG.md has no '## [$release]' section, so v$release is not published. Add it to release."
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
       - name: Extract release notes from CHANGELOG.md
-        if: steps.placeholder.outputs.value != 'true' && steps.check.outputs.exists == 'false'
+        if: steps.check.outputs.publish == 'true'
         run: |
           release='${{ steps.ver.outputs.release }}'
           awk -v ver="$release" '
@@ -144,7 +163,7 @@ jobs:
           cat release_notes.md
 
       - name: Build plugin release zip
-        if: steps.placeholder.outputs.value != 'true' && steps.check.outputs.exists == 'false'
+        if: steps.check.outputs.publish == 'true'
         id: zip
         run: |
           zipname="${{ steps.plugin.outputs.component }}-${{ steps.ver.outputs.tag }}.zip"
@@ -154,7 +173,7 @@ jobs:
           unzip -l "$zipname"
 
       - name: Create tag and release
-        if: steps.placeholder.outputs.value != 'true' && steps.check.outputs.exists == 'false'
+        if: steps.check.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -174,7 +193,13 @@ jobs:
         run: |
           # Whatever branch published last, the release that main declares is the latest one.
           git fetch --no-tags origin main
-          main_release=$(git show origin/main:version.php | grep -oP "\\\$plugin->release\\s*=\\s*\\K[^;]+" | head -n 1 | tr -d " '\"\r")
+          # A repository whose main does not carry the plugin yet (its first line still in review on a stable branch)
+          # has no version.php there; that must not fail the release a stable branch just published.
+          if ! main_version=$(git show origin/main:version.php 2>/dev/null); then
+            echo "main has no version.php yet; nothing to mark."
+            exit 0
+          fi
+          main_release=$(printf '%s\n' "$main_version" | grep -oP "\\\$plugin->release\\s*=\\s*\\K[^;]+" | head -n 1 | tr -d " '\"\r" || true)
           if [ -z "$main_release" ]; then
             echo "main has no \$plugin->release; nothing to mark."
             exit 0
