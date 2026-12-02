@@ -24,9 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'smarturlsource_courseurls';
-$plugin->version = 2026112601;
+$plugin->version = 2026112602;
 $plugin->requires = 2024100700;
-$plugin->supported = [405, 405];
+$plugin->supported = [405, 502];
 $plugin->release = '1.0.0-m405';
-$plugin->dependencies = ['mod_smarturl' => 2026112502];
+$plugin->dependencies = ['mod_smarturl' => 2026112711];
 $plugin->maturity = MATURITY_STABLE;
