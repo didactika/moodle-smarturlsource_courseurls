@@ -1,0 +1,8 @@
+{
+  "baseUrl": "http://localhost:8405",
+  "session": {
+    "username": "clteacher",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "before": "node tests/docs/data/seed.mjs"
+}

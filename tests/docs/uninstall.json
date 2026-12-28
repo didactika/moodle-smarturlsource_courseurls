@@ -1,0 +1,25 @@
+{
+  "name": "uninstall",
+  "session": {
+    "username": "cladmin",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/admin/plugins.php?lang={lang}",
+  "viewport": {
+    "width": 920,
+    "height": 800
+  },
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "tr.name-smarturlsource_courseurls td >> nth=0",
+    "tr.name-smarturlsource_courseurls a[href*=\"uninstall=\"]"
+  ],
+  "padding": 4,
+  "callouts": [
+    {
+      "selector": "tr.name-smarturlsource_courseurls a[href*=\"uninstall=\"]"
+    }
+  ]
+}
