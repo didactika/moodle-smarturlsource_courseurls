@@ -25,3 +25,5 @@ js/esm/build/** linguist-generated=true
 # and English is let back in, so a language added later never reaches a release by being missed here.
 /lang/*         export-ignore
 /lang/en        -export-ignore
+# Example data and recipes of the documentation captures.
+/tests/docs      export-ignore
