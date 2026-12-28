@@ -1,0 +1,50 @@
+{
+  "name": "choose-button",
+  "path": "/course/view.php?name=CL-HIST&lang={lang}",
+  "actions": [
+    {
+      "action": "waitForIdle"
+    },
+    {
+      "action": "click",
+      "selector": "input[name=setmode]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "body.editing"
+    },
+    {
+      "action": "waitForIdle"
+    },
+    {
+      "action": "click",
+      "selector": "#section-1 [data-action=open-chooser] >> visible=true >> nth=-1"
+    },
+    {
+      "action": "click",
+      "selector": ".modal.show [data-internal=smarturl] a[data-action=add-chooser-option] >> visible=true"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#id_externalurl"
+    },
+    {
+      "action": "dismissTours"
+    }
+  ],
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#page-header",
+    "#fitem_id_name",
+    "#fitem_id_externalurl",
+    "#fitem_id_smu_catalogue"
+  ],
+  "callouts": [
+    {
+      "selector": "[data-action=choose-resource]",
+      "side": "right"
+    }
+  ]
+}

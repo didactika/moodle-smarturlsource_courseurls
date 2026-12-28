@@ -1,0 +1,23 @@
+{
+  "kind": "plugin",
+  "slug": "smarturlsource-courseurls",
+  "title": {
+    "en": "Course links",
+    "es": "Enlaces del curso"
+  },
+  "summary": {
+    "en": "Fill in the link of a Smart URL by choosing a URL activity that the course already has.",
+    "es": "Rellene el enlace de un Smart URL eligiendo una actividad URL que el curso ya tiene."
+  },
+  "directory": {
+    "published": false,
+    "url": null
+  },
+  "standard": {
+    "brand": "didactika",
+    "languages": [
+      "en",
+      "es"
+    ]
+  }
+}

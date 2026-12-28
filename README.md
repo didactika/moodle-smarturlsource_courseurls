@@ -19,8 +19,8 @@ Course links (**smarturlsource_courseurls**) is a catalogue extension of [Smart 
 
 ## Overview
 
-- **The URL activities of the course**: every URL activity of the course the teacher can see, by name, with its address and its description.
-- **Only what the person may see**: a hidden activity, or one the person cannot open, is not offered.
+- **The URL activities of the course**: the ones the teacher can see, by name, with their address and description. Activities with the same address are listed once, and those whose address is not a valid web address are left out.
+- **Only what the person may see**: an activity the person cannot open is not offered; a hidden one is offered to those who can see hidden activities.
 - **A search**: the dialog narrows the list by name, address or description as the teacher types.
 - **A copy, not a link**: choosing copies the address into the form. The Smart URL keeps its own copy, managed as any other, and is not linked to the URL activity: changing or deleting that activity afterwards does not change the Smart URL.
 

@@ -1,0 +1,20 @@
+{
+  "name": "extensions",
+  "session": {
+    "username": "cladmin",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/mod/smarturl/plugins.php?lang={lang}",
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#page-header",
+    "#region-main"
+  ],
+  "callouts": [
+    {
+      "selector": "#smu-extension-smarturlsource_courseurls"
+    }
+  ]
+}
